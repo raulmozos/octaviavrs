@@ -49,6 +49,10 @@ const Q_D1 = `query($a:String!,$d:Date!){viewer{accounts(filter:{accountTag:$a})
 const Q_WORKERS = `query($a:String!,$d:Date!){viewer{accounts(filter:{accountTag:$a}){
   workersInvocationsAdaptive(limit:1000,filter:{date:$d}){sum{requests errors}dimensions{scriptName}}
 }}}`;
+// Las Pages Functions tienen su propio conjunto de datos (no salen en workersInvocationsAdaptive).
+const Q_PAGES = `query($a:String!,$d:Date!){viewer{accounts(filter:{accountTag:$a}){
+  pagesFunctionsInvocationsAdaptiveGroups(limit:1000,filter:{date:$d}){sum{requests errors}dimensions{scriptName}}
+}}}`;
 const Q_TRAFICO = `query($a:String!,$d:Date!){viewer{accounts(filter:{accountTag:$a}){
   httpRequestsOverviewAdaptiveGroups(limit:10,filter:{date:$d}){sum{bytes requests}}
 }}}`;
@@ -60,12 +64,18 @@ async function consultarDia(fecha, avisos) {
     const filas = d.viewer.accounts[0]?.d1AnalyticsAdaptiveGroups || [];
     for (const k of ['rowsRead', 'rowsWritten', 'readQueries', 'writeQueries']) dia[k] = filas.reduce((s, f) => s + (f.sum[k] || 0), 0);
   } catch (e) { avisos.add(`D1 (${fecha}): ${e.message}`); }
-  try {
-    const d = await gql(Q_WORKERS, { a: ACCOUNT, d: fecha });
-    const filas = d.viewer.accounts[0]?.workersInvocationsAdaptive || [];
-    dia.requests = filas.reduce((s, f) => s + (f.sum.requests || 0), 0);
-    dia.errors = filas.reduce((s, f) => s + (f.sum.errors || 0), 0);
-  } catch (e) { avisos.add(`Peticiones a Functions (${fecha}): ${e.message}`); }
+  // Peticiones = Pages Functions + Workers sueltos (comparten el cupo de 100.000/día de la cuenta).
+  let peticiones = null, errores = null;
+  for (const [q, campo, nombre] of [[Q_PAGES, 'pagesFunctionsInvocationsAdaptiveGroups', 'Pages Functions'], [Q_WORKERS, 'workersInvocationsAdaptive', 'Workers']]) {
+    try {
+      const d = await gql(q, { a: ACCOUNT, d: fecha });
+      const filas = d.viewer.accounts[0]?.[campo] || [];
+      peticiones = (peticiones || 0) + filas.reduce((s, f) => s + (f.sum.requests || 0), 0);
+      errores = (errores || 0) + filas.reduce((s, f) => s + (f.sum.errors || 0), 0);
+    } catch (e) { avisos.add(`Peticiones a ${nombre} (${fecha}): ${e.message}`); }
+  }
+  dia.requests = peticiones;
+  dia.errors = errores;
   try {
     const d = await gql(Q_TRAFICO, { a: ACCOUNT, d: fecha });
     const filas = d.viewer.accounts[0]?.httpRequestsOverviewAdaptiveGroups || [];
@@ -248,6 +258,15 @@ ${fila('Filas leídas D1', 'rowsRead')}
 ${fila('Filas escritas D1', 'rowsWritten')}
 ${fila('Peticiones a Functions', 'requests')}
 ${dias.some((d) => d.bytes != null) ? fila('Datos transferidos', 'bytes', fmtBytes) : ''}
+
+<details><summary>Día a día</summary>
+
+| Día | Filas leídas | Filas escritas | Peticiones | Datos |
+|---|---:|---:|---:|---:|
+${dias.map((d) => `| ${d.fecha === CAMBIO ? `**${d.fecha}** (cambio)` : d.fecha} | ${fmt(d.rowsRead)}${d.rowsRead > LIMITES.rowsRead ? ' ⚠️' : ''} | ${fmt(d.rowsWritten)} | ${fmt(d.requests)}${d.requests > LIMITES.requests ? ' ⚠️' : ''} | ${fmtBytes(d.bytes)} |`).join('\n')}
+
+⚠️ = por encima del límite gratuito ese día.
+</details>
 
 El informe completo con gráficas está en el artefacto **informe-consumo-cloudflare** de esta ejecución (descarga el zip y abre \`informe-consumo.html\`).
 `;
