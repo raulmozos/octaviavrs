@@ -2,7 +2,7 @@
 
 Web pública: https://octaviaap.pages.dev
 
-Repositorio: https://github.com/mateoirene/octaviavrs
+Repositorio: https://github.com/raulmozos/octaviavrs
 
 ## Publicación
 
