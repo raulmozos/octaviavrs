@@ -47,7 +47,7 @@ jobs:
               *) solo_css=false ;;
             esac
             case "$archivo" in
-              dist/_headers|scripts/prepare-local-images.mjs|scripts/mobile-startup-browser-check.mjs|.github/workflows/diagnosticar-apertura-movil.yml|dist/*.css|dist/*.html|dist/*.mjs|dist/*.js|dist/assets/*|server/news.mjs|.gitignore|AUTOVIA*.md|tests/highway*.mjs|scripts/*highway*.mjs|tests/event-pages.test.mjs|scripts/cloudflare-target.mjs|scripts/admin-access-browser-check.mjs|scripts/check-racing-live.mjs|.github/workflows/comprobar-autovia.yml|.github/workflows/vista-previa-autovia.yml|.github/workflows/publicar.yml) ;;
+              dist/_headers|scripts/prepare-local-images.mjs|scripts/mobile-startup-browser-check.mjs|.github/workflows/diagnosticar-apertura-movil.yml|dist/*.css|dist/*.html|dist/*.mjs|dist/*.js|dist/assets/*|dist/navidad/**|server/news.mjs|.gitignore|AUTOVIA*.md|tests/highway*.mjs|scripts/*highway*.mjs|tests/event-pages.test.mjs|scripts/cloudflare-target.mjs|scripts/admin-access-browser-check.mjs|scripts/check-racing-live.mjs|.github/workflows/comprobar-autovia.yml|.github/workflows/vista-previa-autovia.yml|.github/workflows/publicar.yml) ;;
               *) solo_visual=false ;;
             esac
           done <<< "$archivos"
@@ -64,7 +64,7 @@ jobs:
           solo_d1=true
           while IFS= read -r archivo; do
             case "$archivo" in
-              .github/workflows/publicar.yml|dist/admin-mercadillo.html|dist/analytics-contract.mjs|dist/analytics.js|dist/bricos.html|dist/calendar.mjs|dist/club-news.mjs|dist/colaboradores.html|dist/estadisticas.mjs|dist/event-signups.mjs|dist/evento-calcotada-2027.html|dist/galeria.html|dist/garaje.html|dist/index.html|dist/mercadillo.html|dist/mercadillo.mjs|dist/market-viewer.mjs|dist/normas-carretera.html|dist/noticias-admin.html|dist/privacidad.html|dist/redes-sociales.html|dist/sugerencias.html|server/analytics.mjs|server/garage.mjs|server/market.mjs|server/public-cache.mjs|tests/analytics.test.mjs|tests/market.test.mjs|tests/public-cache.test.mjs) ;;
+              .github/workflows/publicar.yml|dist/admin-mercadillo.html|dist/analytics-contract.mjs|dist/analytics.js|dist/bricos.html|dist/calendar.mjs|dist/club-news.mjs|dist/colaboradores.html|dist/estadisticas.mjs|dist/event-signups.mjs|dist/evento-calcotada-2027.html|dist/galeria.html|dist/garaje.html|dist/index.html|dist/mercadillo.html|dist/mercadillo.mjs|dist/market-viewer.mjs|dist/normas-carretera.html|dist/noticias-admin.html|dist/privacidad.html|dist/redes-sociales.html|dist/sugerencias.html|dist/navidad/**|server/analytics.mjs|server/garage.mjs|server/market.mjs|server/public-cache.mjs|tests/analytics.test.mjs|tests/market.test.mjs|tests/public-cache.test.mjs) ;;
               *) solo_d1=false ;;
             esac
           done <<< "$archivos"
@@ -101,8 +101,10 @@ jobs:
         if: steps.cambios.outputs.solo_circuito == 'true'
         run: node --test scripts/racing-roof-geometry.test.mjs
       - name: Preparar modelos y licencias de Autovía
+        if: steps.cambios.outputs.solo_visual != 'true'
         run: node scripts/prepare-highway-assets.mjs
       - name: Comprobar Autovía en Chrome antes de publicar
+        if: steps.cambios.outputs.solo_visual != 'true'
         run: node scripts/highway-browser-check.mjs
         env:
           HIGHWAY_SHOTS: '1'
@@ -110,7 +112,7 @@ jobs:
         if: steps.cambios.outputs.solo_css != 'true' && steps.cambios.outputs.solo_visual != 'true' && steps.cambios.outputs.solo_administracion != 'true' && steps.cambios.outputs.solo_d1 != 'true'
         run: node scripts/browser-check.mjs
       - name: Comprobar administradores, permisos y revocación en Chrome
-        if: steps.cambios.outputs.solo_administracion == 'true' || steps.cambios.outputs.solo_d1 == 'true'
+        if: (steps.cambios.outputs.solo_administracion == 'true' || steps.cambios.outputs.solo_d1 == 'true') && steps.cambios.outputs.solo_visual != 'true'
         run: node scripts/admin-access-browser-check.mjs
       - name: Guardar vistas de comprobación
         if: always() && steps.cambios.outputs.solo_css != 'true' && steps.cambios.outputs.solo_visual != 'true'
@@ -228,13 +230,13 @@ jobs:
           command: pages deploy dist --project-name=octaviaap --branch=${{ steps.destino.outputs.branch }}
 
       - name: Verificar fotografías y acceso al circuito publicado
-        if: steps.destino.outputs.ready == 'true'
+        if: steps.destino.outputs.ready == 'true' && steps.cambios.outputs.solo_visual != 'true'
         run: node scripts/check-racing-live.mjs
 
 
 
       - name: Verificar nueva versión de coches y fichas publicada
-        if: steps.destino.outputs.ready == 'true'
+        if: steps.destino.outputs.ready == 'true' && steps.cambios.outputs.solo_visual != 'true'
         run: node scripts/check-circuit-profiles-live.mjs
 
 
