@@ -52,3 +52,23 @@
 /* Acción voluntaria para compartir un resumen de asistentes por WhatsApp. */
 .event-attendees-share{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:11px 16px;border:1px solid #69c98a;border-radius:9px;background:linear-gradient(135deg,#167a49,#0e5634);color:#fff;font:700 14px/1.2 Arial,sans-serif;text-decoration:none;white-space:normal}.event-attendees-share:hover{background:linear-gradient(135deg,#1d8b55,#12663e);border-color:#a6f0bd}.event-attendees-share:focus-visible{outline:3px solid #a8f0be;outline-offset:3px}.event-attendees-share[hidden]{display:none!important}
 @media(max-width:700px){.event-attendees-share{width:100%;min-height:48px}}
+
+
+/* Sorpresa de inocentes del 28-12-2026: modal local, sin llamadas a D1. */
+.inocentes-dialog:not([open]){display:none}.inocentes-dialog{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:clamp(20px,4vw,48px);width:min(920px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);overflow:auto;margin:0;padding:clamp(22px,4vw,46px);border:1px solid #ff5966;border-radius:22px;background:radial-gradient(ellipse at 18% 0%,#3b151a 0,#121619 42%,#080a0c 100%);color:#f6f7f8;box-shadow:0 0 0 1px #ff263833,0 0 34px #ff263855,0 32px 100px #000b}
+.inocentes-dialog[open]{animation:inocentes-in .24s ease-out both}
+.inocentes-dialog::backdrop{background:#020406d9;backdrop-filter:blur(5px)}
+.inocentes-close{position:absolute;z-index:2;top:12px;right:14px;width:42px;height:42px;border:1px solid #ffffff30;border-radius:50%;background:#090b0ddd;color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.inocentes-art{display:grid;place-items:center;min-height:320px;border:1px solid #ff586344;border-radius:18px;background:radial-gradient(ellipse at 50% 62%,#d8273430,transparent 58%),linear-gradient(145deg,#191d20,#080a0b);overflow:hidden}
+.inocentes-art img{display:block;width:min(100%,390px);max-height:min(58vh,520px);object-fit:contain;filter:drop-shadow(0 20px 24px #0009)}
+.inocentes-message{padding:18px 6px}
+.inocentes-eyebrow{margin:0 0 12px;color:#ff8991;font-size:11px;font-weight:800;letter-spacing:.18em}
+.inocentes-message h2{margin:0 0 18px;font-size:clamp(30px,4vw,48px);line-height:1.04;letter-spacing:-.04em}
+.inocentes-message>p:not(.inocentes-eyebrow){color:#c6cbd0;font-size:clamp(15px,1.8vw,19px);line-height:1.55}
+.inocentes-message .inocentes-punchline{margin:20px 0;color:#fff!important;font-size:clamp(21px,2.4vw,28px)!important;font-weight:850;letter-spacing:.01em}
+.inocentes-dismiss{min-height:50px;margin-top:8px;padding:12px 22px;border:1px solid #ff8991;border-radius:9px;background:linear-gradient(135deg,#d52635,#79141d);box-shadow:0 0 20px #ec273544;color:#fff;font:800 14px/1.2 system-ui,sans-serif;cursor:pointer}
+.inocentes-dismiss:hover{background:linear-gradient(135deg,#f13a48,#a31b27)}
+.inocentes-dialog :is(button):focus-visible{outline:3px solid #f4d49a;outline-offset:3px}
+@keyframes inocentes-in{from{opacity:0;transform:translate(-50%,-47%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@media(max-width:680px){.inocentes-dialog{grid-template-columns:1fr;gap:8px;padding:22px 18px 20px;border-radius:17px}.inocentes-art{min-height:0;height:min(37vh,320px);margin-top:12px}.inocentes-art img{max-height:100%;width:min(100%,260px)}.inocentes-message{padding:6px 4px 2px;text-align:center}.inocentes-message h2{font-size:clamp(28px,8vw,40px)}.inocentes-eyebrow{font-size:10px}.inocentes-message>p:not(.inocentes-eyebrow){margin:12px 0}.inocentes-message .inocentes-punchline{margin:14px 0}.inocentes-dismiss{width:100%}}
+@media(prefers-reduced-motion:reduce){.inocentes-dialog[open]{animation:none}}
