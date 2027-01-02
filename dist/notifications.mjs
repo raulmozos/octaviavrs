@@ -121,7 +121,7 @@ export async function initNotifications(doc = document) {
   window.addEventListener('club-session-change', () => { reviewAccess.hidden = true; garageReviewAccess.hidden = true; items = items.filter(item => !item.id.startsWith('pending:')&&!item.id.startsWith('garage-pending:')&&item.audience!=='admin'); render(); void refresh(); });
   doc.addEventListener('visibilitychange', () => { if (!doc.hidden) void refresh(); });
   setInterval(() => { if (!doc.hidden) void refresh(); }, 180000);
-  await refresh();if(new URLSearchParams(location.search).get('avisos')==='1')setOpen(true);
+  await refresh();
 }
 if (typeof document !== 'undefined') void initNotifications();
 
